@@ -1,0 +1,23 @@
+export const demoPrompts = [
+  { question: 'Country without the letter E', answers: ['Chad', 'Togo', 'Mali', 'Laos', 'Fiji'] },
+  { question: 'Fruit with exactly 5 letters', answers: ['Ackee', 'Salak', 'Guava', 'Mango', 'Peach'] },
+  { question: 'Fruit with exactly 4 letters', answers: ['Plum', 'Pear', 'Kiwi', 'Lime'] },
+  { question: 'Job where you wear gloves', answers: ['Embalmer', 'Falconer', 'Beekeeper', 'Surgeon'] },
+  { question: 'Animal with two A’s', answers: ['Macaw', 'Jaguar'] },
+  { question: 'Country with exactly 4 letters', answers: ['Chad', 'Togo', 'Mali', 'Laos'] },
+  { question: 'Country starting with C', answers: ['Chad', 'Cuba', 'China'] },
+  { question: 'Country ending with D', answers: ['Chad'] },
+  { question: 'Country with exactly 5 letters', answers: ['Qatar', 'Sudan', 'Syria', 'China', 'India'] },
+  { question: 'Country with no letter A', answers: ['Togo', 'Fiji'] },
+  { question: 'Fruit without the letter E', answers: ['Salak', 'Guava', 'Mango'] },
+  { question: 'Fruit starting with G', answers: ['Guava'] },
+  { question: 'Fruit ending with O', answers: ['Mango'] },
+  { question: 'Animal with exactly 5 letters', answers: ['Macaw'] },
+  { question: 'Animal without the letter E', answers: ['Alpaca', 'Anaconda', 'Macaw', 'Jaguar'] },
+  { question: 'Animal starting with A', answers: ['Alpaca', 'Anaconda', 'Aardvark'] },
+  { question: 'Occupation starting with B', answers: ['Beekeeper', 'Baker'] },
+  { question: 'Occupation with exactly 7 letters', answers: ['Surgeon', 'Dentist'] },
+  { question: 'Chemical element with exactly 7 letters', answers: ['Hafnium', 'Rhenium'] },
+  { question: 'Chemical element without the letter E', answers: ['Hafnium'] },
+  { question: 'Fruit starting with M', answers: ['Mango'] }
+] as const;
