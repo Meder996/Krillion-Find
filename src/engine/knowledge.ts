@@ -1,4 +1,5 @@
 import type { Candidate, Constraint, LookupResult, Tier } from './types';
+import countryData from '@/data/countries.json';
 
 type Row = [answer: string, reason: string, tier: Tier, score: number, category: string];
 const rows: Row[] = [
@@ -10,6 +11,30 @@ const rows: Row[] = [
 ];
 function lower(s: string) { return s.toLocaleLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 const entries: Candidate[] = rows.map(([answer, reason, tier, score, category]) => ({ answer, reason, tier, score, category, id: answer.toLowerCase().replace(/[^a-z0-9]+/g, '-'), confidence: 'high', verification: 'demo_curated', letterCount: countLetters(answer) }));
+const countrySource = countryData.source;
+const widelyKnownCountries = new Set(['Australia','Brazil','Canada','China','Egypt','France','Germany','Greece','India','Indonesia','Iran','Iraq','Israel','Italy','Japan','Mexico','Netherlands','New Zealand','Nigeria','North Korea','Pakistan','Philippines','Poland','Russia','Saudi Arabia','South Africa','South Korea','Spain','Sweden','Switzerland','Thailand','Turkey','Türkiye','Ukraine','United Kingdom','United States','Vietnam']);
+const notableCountries = new Set(['Argentina','Austria','Belgium','Chile','Colombia','Cuba','Czechia','Denmark','Finland','Hungary','Iceland','Ireland','Malaysia','Morocco','Nepal','Norway','Peru','Portugal','Romania','Singapore','Sri Lanka','Syria','Taiwan']);
+const obscureCountries = new Set(['Bhutan','Cabo Verde','Comoros','Dominica','Eswatini','Grenada','Kiribati','Lesotho','Liechtenstein','Maldives','Marshall Islands','Mauritius','Micronesia','Monaco','Nauru','Palau','Saint Kitts and Nevis','Saint Lucia','Saint Vincent and the Grenadines','Samoa','Sao Tome and Principe','Seychelles','Solomon Islands','Suriname','Timor-Leste','Tonga','Tuvalu','Vanuatu']);
+function countryEstimate(name: string) {
+  if (widelyKnownCountries.has(name)) return 18;
+  if (obscureCountries.has(name)) return 96;
+  if (notableCountries.has(name)) return 58;
+  const letters = lower(name).replace(/[^a-z]/g, '');
+  const unusual = [...new Set(letters)].filter(letter => !'etaoinshrdlucm'.includes(letter)).length;
+  return Math.min(92, 76 + unusual * 2 + (letters.length > 10 ? 2 : 0));
+}
+function countryTier(score: number): Tier { return score >= 93 ? 'one' : score >= 75 ? 'deep' : score >= 35 ? 'rare' : 'trap'; }
+for (const country of countryData.countries) {
+  const score = countryEstimate(country.name); const tier = countryTier(score);
+  const answerKey = lower(country.name);
+  const existing = entries.find(item => item.category === 'country' && lower(item.answer) === answerKey);
+  const reason = `Capital: ${country.capital}. Country name listed in the bundled ISO country reference.`;
+  if (existing) {
+    existing.score = score; existing.tier = tier; existing.reason = reason; existing.verification = 'source_verified'; existing.source = countrySource; existing.letterCount = countLetters(existing.answer);
+  } else {
+    entries.push({ id: country.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-'), answer: country.name, reason, category: 'country', tier, score, confidence: 'high', verification: 'source_verified', source: countrySource, letterCount: countLetters(country.name) });
+  }
+}
 export function countLetters(value: string) { return (lower(value).match(/[a-z]/g) || []).length; }
 export function inferConstraints(query: string): { category: string; constraints: Constraint[] } {
  const q = lower(query); const constraints: Constraint[] = []; let category = 'general knowledge';

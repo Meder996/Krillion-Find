@@ -1,6 +1,6 @@
 # Abyssal Index
 
-A fast, responsive trivia answer finder inspired by the supplied Abyssal Index reference. It combines a deterministic local candidate catalogue with an optional server-side AI provider, filters detectable letter constraints in code, and ranks surviving answers into estimated rarity tiers.
+A fast, responsive trivia answer finder inspired by the supplied Abyssal Index reference. It combines an offline deterministic candidate catalogue with a browsable bank of 1,000 distinct Krillion-style constraint prompts, plus an optional server-side AI provider. Detectable string constraints are filtered in code; surviving answers are ranked into estimated rarity tiers.
 
 > **Important:** Rarity values are estimates, not Krillion answer-frequency/player-selection data. The built-in catalogue is intentionally small and labeled as demo data; answers marked “AI assessed” are not independently source verified. Do not treat this as an exhaustive or guaranteed answer source.
 
@@ -37,6 +37,7 @@ The provider currently returns a complete structured candidate response (not tok
 - Local deterministic validation and candidate filtering; letter counts ignore spaces, punctuation, hyphens, and accents.
 - Top picks, estimated rarity groups, filters, sorting, compact answer layout, expandable explanations, copy feedback, and saved answers.
 - Local search history (50 entries), saved answers, preferences, and a seven-day per-mode cache. JSON history and CSV saved-answer exports.
+- Searchable question bank with 1,000 generated, distinct constraint prompts and precomputed rare-answer previews; the prompt list lazy-loads and is included in the offline app shell.
 - Practice panel, focus mode, OLED theme, reduced-motion handling, install manifest, offline app-shell fallback, health route, validation route, and request throttling.
 - Zod request validation, defensive provider-output filtering, candidate de-duplication, deterministic validation of supported string constraints, security headers, request limits, and sanitized API errors.
 
@@ -53,16 +54,18 @@ The provider currently returns a complete structured candidate response (not tok
 
 ```bash
 npm run lint   # TypeScript check
-npm test       # Vitest suite (74 deterministic and demo-dataset cases)
+npm test       # Vitest suite (75 deterministic, dataset, and bank cases)
+npm run bank:generate # Regenerate the 1,000-prompt bank from bundled data
 npm run build  # production Next.js build
 ```
 
 ## Current scope and limitations
 
-- The shipped local catalogue includes 20+ manually curated demo prompts and covers a small selection of occupations, countries, fruits, animals, and chemical elements. Unsupported categories intentionally return no local matches instead of unrelated guesses.
-- The local records are not a licensed large reference dataset or a complete fact-checking index. Bundled local examples are labeled Demo curated rather than source verified; provider-generated candidates are labeled AI assessed. No source verification is claimed unless a future provider adapter supplies an actual reference.
+- The bank contains 1,000 distinct questions generated from common constraint templates (letter count, forbidden/required letters, repeated letters, and combinations). It is not 1,000 externally sourced trivia questions. The app also includes manually curated examples for occupations, fruits, animals, and elements. Unsupported categories intentionally return no local matches instead of unrelated guesses.
+- Country names and capitals are derived from 194 entries marked independent in `mledoze/countries` v5.1.0, licensed under ODbL-1.0. The source and full license are included in `src/data/countries.json` and `src/data/licenses/world-countries-ODbL-1.0.txt`. The remaining small example catalogue is labeled demo curated.
+- The country subset has source attribution for dataset membership; its heuristic rarity score is not a measured game frequency. Other bundled examples are labeled Demo curated rather than source verified; provider-generated candidates are labeled AI assessed. No other source verification is claimed.
 - AI-backed semantic correctness and rarity depend on the configured provider. Rarity remains explicitly estimated, and no game statistics are invented.
-- History, saved answers, settings, and cache are local to the current browser profile. Supabase sync, provider-specific factual retrieval, full IndexedDB, fully streamed partial results, and complete answer-frequency data are not included.
+- History, saved answers, settings, and result cache are local to the current browser profile. Supabase sync, provider-specific factual retrieval, full IndexedDB, fully streamed partial results, and actual answer-frequency data are not included.
 - The client-side rate limit is not a substitute for an edge/API gateway rate limiter in a high-traffic production deployment.
 
 Deploy on Vercel by importing the repository, setting the environment variables for the selected AI provider, and using the standard Next.js build command. No credentials are required for a demo deployment.
